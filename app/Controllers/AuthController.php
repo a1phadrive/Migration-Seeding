@@ -5,31 +5,28 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\ResponseInterface;
 
+use App\Models\UserModel; 
+
 class AuthController extends BaseController
 {
+    protected $userModel;
+
     function __construct()
     {
         helper('form');
+        $this->userModel = new UserModel();
     }
 
     public function login()
     {
         if ($this->request->getPost()) {
-
             $username = $this->request->getVar('username');
             $password = $this->request->getVar('password');
 
-            // Data dummy (hardcode)
-            $dataUser = [
-                'username' => 'jovan',
-                'password' => '202cb962ac59075b964b07152d234b70', // password: 123
-                'role'     => 'admin',
-                'email'    => 'jovan@gmail.com'
-            ];
+            $dataUser = $this->userModel ->where(['username' => $username])->first();
 
-            if ($username == $dataUser['username']) {
-
-                if (md5($password) == $dataUser['password']) {
+            if ($dataUser) {
+	        if (password_verify($password, $dataUser['password'])) {
 
                     session()->set([
                         'username'    => $dataUser['username'],
